@@ -57,6 +57,21 @@ pi -e /path/to/pi-lsp-client/src/index.ts
 
 After installation, restart pi (or run `/reload` inside an interactive session). All six tools register automatically and become callable by the LLM.
 
+This fork adds post-edit diagnostics for hashline tools `replace`, `insert`, and
+`undo_last_change`, alongside `write`, `edit`, and `apply_patch`. Successful results
+with an input file path are diagnosed without changing the original tool name;
+failed results and results without file paths are skipped.
+
+Install this fork from its default branch:
+
+```bash
+pi install git:github.com/Zeno2019/pi-lsp-client
+```
+
+Pi supplies its own SDK at runtime. The SDK peer dependencies are optional so a
+production Git install does not install another Pi runtime; development SDKs stay
+pinned to 0.87.1.
+
 ## Tools
 
 ### `lsp_diagnostics`

@@ -2,7 +2,7 @@ import type { ToolResultEvent } from "@earendil-works/pi-coding-agent";
 
 export type DiagnosticsRunner = (filePath: string) => Promise<string>;
 
-const MUTATION_TOOL_NAMES = new Set(["write", "edit", "apply_patch"]);
+const MUTATION_TOOL_NAMES = new Set(["write", "edit", "apply_patch", "replace", "insert", "undo_last_change"]);
 const CLEAN_DIAGNOSTICS_TEXT = "No diagnostics found";
 const UNSUPPORTED_EXTENSION_TEXT = "No LSP server configured for extension:";
 export const POST_EDIT_DIAGNOSTICS_WIDGET_KEY = "pi-lsp";

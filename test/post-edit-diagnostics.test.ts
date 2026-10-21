@@ -76,6 +76,56 @@ describe("post-edit diagnostics", () => {
 		vi.restoreAllMocks();
 	});
 
+	it.each(["replace", "insert", "undo_last_change"])(
+		"#given successful %s result #when handling post-edit diagnostics #then diagnoses its path without renaming the event",
+		async (toolName) => {
+			// given
+			const event = { ...editEvent("src/broken.ts"), toolName };
+			const originalEvent = structuredClone(event);
+			const handler = captureToolResultHandler();
+			const ctx = extensionContextWithWidgetCalls([]);
+			const diagnostics = vi.spyOn(lsp_diagnostics, "execute").mockResolvedValue({
+				content: [{ type: "text", text: "error[typescript] at 1:1: broken" }],
+				details: undefined,
+			});
+
+			// when
+			const result = await handler(event, ctx);
+
+			// then
+			expect(diagnostics).toHaveBeenCalledWith(
+				"call-2:post-edit-diagnostics:src/broken.ts",
+				{ filePath: "src/broken.ts", severity: "error" },
+				undefined,
+				undefined,
+				ctx,
+			);
+			expect(result?.content?.at(-1)).toEqual({
+				type: "text",
+				text: "\n\nLSP errors detected in src/broken.ts, please fix:\nerror[typescript] at 1:1: broken",
+			});
+			expect(event).toEqual(originalEvent);
+		},
+	);
+
+	it.each(["replace", "insert", "undo_last_change"])(
+		"#given failed or pathless %s result #when appending post-edit diagnostics #then skips diagnostics",
+		async (toolName) => {
+			// given
+			const runDiagnostics = vi.fn<() => Promise<string>>();
+			const event = { ...editEvent("src/broken.ts"), toolName };
+
+			// when
+			const failedResult = await appendPostEditDiagnostics({ ...event, isError: true }, runDiagnostics);
+			const pathlessResult = await appendPostEditDiagnostics({ ...event, input: {} }, runDiagnostics);
+
+			// then
+			expect(failedResult).toBeUndefined();
+			expect(pathlessResult).toBeUndefined();
+			expect(runDiagnostics).not.toHaveBeenCalled();
+		},
+	);
+
 	it("#given write tool result with diagnostics #when appending post-edit diagnostics #then adds LSP error block", async () => {
 		// given
 		const event = writeEvent("src/broken.ts");
